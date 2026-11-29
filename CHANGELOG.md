@@ -3,6 +3,10 @@
 Each `## version` section becomes the notes of that release, and is what the
 launcher shows in its "What's new" panel.
 
+## 1.10.0
+
+- Nameplate add-ons can now keep stacked nameplates clickable in combat: the game no longer stops an add-on from moving a nameplate's clickable area while you fight. With the SkyPlates add-on this gives neatly stacked plates that you can click where you see them. Nothing changes if you don't use a nameplate add-on.
+
 ## 1.9.0
 
 - While the game runs, **Play** says **Running**; when you close the game it says **Stopped** for a moment, and the status line says how long you played. A game that's already running when the launcher opens is picked up too.

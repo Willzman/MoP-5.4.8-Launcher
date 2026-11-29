@@ -18,6 +18,8 @@ namespace MoPLauncher.Patching;
 //   3. connect is hooked so every IPv4 connection goes to the server,
 //   4. five small login-flow patches make the client use the classic
 //      realmlist login instead of the Battle.net one.
+// Two more are this launcher's own: the nameplate patch (NameplatePatch.cs)
+// and, with the setting on, the wide screen fix (WideScreenGlueFix.cs).
 //
 // The process is started normally rather than suspended: a suspended 32-bit
 // client isn't far enough along for its modules to be enumerated from a
@@ -137,6 +139,17 @@ public static class ClientLauncher
                 throw new InvalidOperationException(
                     $"{Path.GetFileName(exePath)} doesn't look like a Mists of Pandaria 5.4.8 (build 18414) client.");
 
+            // Nameplates that add-ons may adjust in combat. Not needed to
+            // play: if it can't be applied, nameplate add-ons fall back to
+            // what the unpatched client allows.
+            try
+            {
+                NameplatePatch.Install(hProcess, baseAddress, image, is64Bit);
+            }
+            catch (Win32Exception)
+            {
+            }
+
             // Only with the wide menus setting on; without it the client's
             // menus are left exactly as they are. Cosmetic only: if it can't
             // be applied, the game still plays.
@@ -205,7 +218,7 @@ public static class ClientLauncher
     }
 
     // Like IndexOf, but a 0x00 byte in the pattern matches anything.
-    private static int IndexOfWildcard(byte[] haystack, byte[] pattern, int startIndex)
+    internal static int IndexOfWildcard(byte[] haystack, byte[] pattern, int startIndex)
     {
         for (var i = startIndex; i <= haystack.Length - pattern.Length; i++)
         {

@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Starts a real 5.4.8 client through the launcher's own patching code and
+       reads the running game's memory back to check the nameplate patch went
+       in, then closes the game. Needs a game folder; see Program.cs. Not run
+       by CI. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>false</SelfContained>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>PatchSmoke</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\..\src\MoPLauncher\Patching\ClientLauncher.cs" Link="Patching\ClientLauncher.cs" />
+    <Compile Include="..\..\src\MoPLauncher\Patching\DnsResolverHook.cs" Link="Patching\DnsResolverHook.cs" />
+    <Compile Include="..\..\src\MoPLauncher\Patching\LoginFlowPatches.cs" Link="Patching\LoginFlowPatches.cs" />
+    <Compile Include="..\..\src\MoPLauncher\Patching\NameplatePatch.cs" Link="Patching\NameplatePatch.cs" />
+    <Compile Include="..\..\src\MoPLauncher\Patching\Native.cs" Link="Patching\Native.cs" />
+    <Compile Include="..\..\src\MoPLauncher\Patching\PeImportTable.cs" Link="Patching\PeImportTable.cs" />
+    <Compile Include="..\..\src\MoPLauncher\Patching\RemoteMemory.cs" Link="Patching\RemoteMemory.cs" />
+    <Compile Include="..\..\src\MoPLauncher\Patching\SocketConnectRedirect.cs" Link="Patching\SocketConnectRedirect.cs" />
+    <Compile Include="..\..\src\MoPLauncher\Patching\WideScreenGlueFix.cs" Link="Patching\WideScreenGlueFix.cs" />
+  </ItemGroup>
+
+</Project>
