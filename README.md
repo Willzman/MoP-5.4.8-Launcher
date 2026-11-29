@@ -73,7 +73,7 @@ Realm names are cleared when the server address changes.
 The launcher checks that the server's own add-ons and patches are in the game folder and up to
 date. When one is missing or older, **Play** turns into **Install add-ons & patches** (as it turns
 into **Update** for a new launcher); one click puts them in `Interface\AddOns` and Play is back.
-**··· → Play without installing** skips it for that session. Right now the launcher ships:
+They are required: the game can't be started from the launcher without them. Right now the launcher ships:
 
 - **Solo Queue**: **Solo** and **Duo** checkboxes next to **Find Group** in the Dungeon Finder.
   Tick Solo and click Find Group to go into the dungeon you picked by yourself, at once. Tick Duo
@@ -165,6 +165,19 @@ server** in Settings.
   `ClientFiles\Data\…`). They are embedded in the exe; players whose game folder lacks them (or has
   older ones) see **Install add-ons & patches** on the Play button, and **Remove server add-ons and
   patches** takes them out. A file dropped from `ClientFiles` is removed on the player's next install.
+- **Offer an optional add-on:** add it to [`addons.json`](addons.json) on `main`: a name, a line
+  of description, its GitHub `repository` (`owner/name`), the `branch` (default `main`) and the
+  add-on `folders` in that repository (default: one folder with the add-on's name, holding
+  `<Folder>.toc`). Installed launchers read that file when they start, so no launcher release is
+  needed. Players tick it in **Add-ons** to install it into `Interface\AddOns`. An update is
+  offered when the `## Version:` line of the first folder's `.toc` on the branch differs from the
+  installed one, so bump that line to publish one. Installing downloads the branch's zip from
+  GitHub; the files written are listed in `.moplauncher-files` in the add-on's folder, and an
+  update removes listed files the add-on no longer has. `dotnet run --project tests/AddonSmoke`
+  checks all of this against GitHub with a pretend game folder.
+- **Required add-ons:** `ClientFiles.RequiredAddOns` (the error catcher, the bug report
+  window and Solo Queue) are shown ticked and locked in **Add-ons**, and before each launch any `disabled` line
+  for them in a character's `WTF\...\AddOns.txt` is set back to `enabled`.
 - **Release an update:** bump `<Version>` in
   [`src/MoPLauncher/MoPLauncher.csproj`](src/MoPLauncher/MoPLauncher.csproj), add a section for it
   to [`CHANGELOG.md`](CHANGELOG.md), and push to `main`. The workflow builds the launcher and

@@ -3,6 +3,12 @@
 Each `## version` section becomes the notes of that release, and is what the
 launcher shows in its "What's new" panel.
 
+## 1.13.0
+
+- New **Add-ons** window (next to Settings, and in the ··· menu): tick an add-on to install it in your game folder, untick it to remove it. It starts with SkyPlates, the realm's nameplates. When an add-on you have gets a new version the launcher tells you, and **Update** brings it in; your add-on settings are kept.
+- The server's add-ons and patches are now required: **Play without installing** is gone from the ··· menu, so Play installs them before the game starts.
+- The realm's bug catcher add-ons and Solo Queue are listed there as required, and are switched back on when the game starts if they were turned off in the game's add-on list.
+
 ## 1.12.0
 
 - Nameplate add-ons can now keep stacked nameplates clickable in combat: an add-on can now move the spot where a nameplate is clicked, also while you fight. With the SkyPlates add-on this gives neatly stacked plates that you can click where you see them. Nothing changes if you don't use a nameplate add-on.

@@ -17,7 +17,7 @@ using MoPLauncher.Update;
 
 namespace MoPLauncher;
 
-public partial class MainWindow : Window
+public partial class MainWindow : Window  // the Add-ons window is in MainWindow.Addons.cs
 {
     private readonly ConfigStore _store = new();
     private LauncherConfig _config;
@@ -35,10 +35,9 @@ public partial class MainWindow : Window
     private bool _busy;
 
     // True when the game folder is missing the server's add-ons and patches
-    // (or has older ones): Play becomes Install. _skipClientFiles is "Play
-    // without installing", for this run of the launcher only.
+    // (or has older ones): Play becomes Install, and the game can't be
+    // started from here until they are in.
     private bool _clientFilesNeeded;
-    private bool _skipClientFiles;
 
     // Plays the login music found in the client. _musicFor is the game folder
     // the current track came from, so a folder change looks again.
@@ -114,6 +113,7 @@ public partial class MainWindow : Window
             // Whatever the last session left while the launcher was closed.
             _ = _feedback.RunAsync(_config, sessionOver: _gameProcessId is null, "launcher start");
             await CheckForUpdatesAsync(announce: false);
+            _ = RefreshAddonsAsync(announce: false);
         };
     }
 
@@ -148,13 +148,12 @@ public partial class MainWindow : Window
 
         try
         {
-            _clientFilesNeeded = IsConfigured && !_skipClientFiles && ClientFiles.NeedsInstall(_config.ClientLocation);
+            _clientFilesNeeded = IsConfigured && ClientFiles.NeedsInstall(_config.ClientLocation);
         }
         catch (Exception)
         {
             _clientFilesNeeded = false;
         }
-        SkipClientFilesRow.Visibility = _update is null && _clientFilesNeeded ? Visibility.Visible : Visibility.Collapsed;
 
         if (_update is not null)
         {
@@ -435,14 +434,6 @@ public partial class MainWindow : Window
         }
     }
 
-    private void SkipClientFiles_Click(object sender, RoutedEventArgs e)
-    {
-        MorePopup.IsOpen = false;
-        _skipClientFiles = true;
-        Refresh();
-        SetStatus("Ready", "the add-ons and patches will be offered again next time");
-    }
-
     private async Task LaunchAsync()
     {
         var exePath = _config.FindClientExecutable();
@@ -487,6 +478,9 @@ public partial class MainWindow : Window
                 // The game enters the realm it remembers by this name.
                 if (realm.Length > 0)
                     ConfigWtf.Set(folder, "realmName", realm);
+                // The realm's bug catcher stays on, whatever the game's
+                // add-on list was left at.
+                ClientFiles.EnableRequired(folder);
 
                 return ClientLauncher.Launch(exePath, folder, endpoint.Address, endpoint.Port, redirect, wideMenus, nameplateYards);
             });
@@ -817,8 +811,7 @@ public partial class MainWindow : Window
 
         var answer = MessageBox.Show(this,
             "Remove the add-ons and patches the launcher installed in your game folder?\n\n" +
-            "Your own add-ons are not touched. Play then offers to install them again; " +
-            "··· → Play without installing starts the game without them.",
+            "Your own add-ons are not touched. The realm needs them: Play installs them again before the game starts.",
             "Remove server add-ons and patches", MessageBoxButton.OKCancel, MessageBoxImage.Question);
         if (answer != MessageBoxResult.OK)
             return;
@@ -1105,6 +1098,11 @@ public partial class MainWindow : Window
         if (e.Key == Key.Escape && SettingsOverlay.Visibility == Visibility.Visible)
         {
             HideSettings();
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Escape && AddonsOverlay.Visibility == Visibility.Visible)
+        {
+            HideAddons();
             e.Handled = true;
         }
     }
