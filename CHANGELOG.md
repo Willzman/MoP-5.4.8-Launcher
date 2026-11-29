@@ -3,9 +3,12 @@
 Each `## version` section becomes the notes of that release, and is what the
 launcher shows in its "What's new" panel.
 
-## 1.10.0
+## 1.12.0
 
 - Nameplate add-ons can now keep stacked nameplates clickable in combat: an add-on can now move the spot where a nameplate is clicked, also while you fight. With the SkyPlates add-on this gives neatly stacked plates that you can click where you see them. Nothing changes if you don't use a nameplate add-on.
+- Nameplate add-ons can now tell how far away each nameplate's mob is, how far above or below you it is, and which mob it belongs to. With SkyPlates 1.8 this gives plates that fade out with distance, plates hidden for mobs on another floor, and your debuffs on every plate without targeting the mob first, all set from the add-on's options (`/skyplates`). Nothing changes if you don't use a nameplate add-on.
+- Nameplate add-ons can now set how far away a mob still gets a nameplate, from 10 to 60 yards (the game's own is 41), while you play. SkyPlates 1.9 has a "Nameplate range" slider for it in its options (`/skyplates`).
+- Choosing the 32-bit game in Settings now really starts the 32-bit game; on 64-bit Windows it used to hand over to the 64-bit one, which then ran without the launcher's patches.
 
 ## 1.9.0
 

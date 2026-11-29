@@ -29,6 +29,12 @@ public class LauncherConfig
     // client leaves at the sides. Off by default while it is being tried.
     public bool WideMenus { get; set; }
 
+    // How far away (yards, 10 to 60) a unit still gets a nameplate; 41 is
+    // the game's own. Not in Settings: nameplate add-ons fade and hide by
+    // distance in game, and this is only for showing plates further out.
+    // See Patching/NameplateDistance.cs.
+    public int NameplateDistance { get; set; } = 41;
+
     // Where the "What's new" panel reads the realm news from. Empty means the
     // server repository's REALM_NEWS.md on Development. Not in Settings; set
     // it in config.json to follow another branch or realm.

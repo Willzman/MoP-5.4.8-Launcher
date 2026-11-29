@@ -463,6 +463,7 @@ public partial class MainWindow : Window
             var clearCache = _config.ClearCacheOnLaunch;
             var redirect = _config.RedirectAllConnections;
             var wideMenus = _config.WideMenus;
+            var nameplateYards = _config.NameplateDistance;
             var account = _config.AccountName.Trim();
             var realm = _config.Realm.Trim();
             var password = _config.AutoLogin && account.Length > 0
@@ -487,7 +488,7 @@ public partial class MainWindow : Window
                 if (realm.Length > 0)
                     ConfigWtf.Set(folder, "realmName", realm);
 
-                return ClientLauncher.Launch(exePath, folder, endpoint.Address, endpoint.Port, redirect, wideMenus);
+                return ClientLauncher.Launch(exePath, folder, endpoint.Address, endpoint.Port, redirect, wideMenus, nameplateYards);
             });
 
             // The game has its own music from here on.
@@ -979,6 +980,7 @@ public partial class MainWindow : Window
             ClearCacheOnLaunch = ClearCacheBox.IsChecked == true,
             RedirectAllConnections = RedirectBox.IsChecked == true,
             WideMenus = WideMenusBox.IsChecked == true,
+            NameplateDistance = _config.NameplateDistance,
             AccountName = AccountBox.Text.Trim(),
             AutoLogin = AutoLoginBox.IsChecked == true,
             MusicEnabled = _config.MusicEnabled,

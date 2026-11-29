@@ -12,6 +12,8 @@ using System.Net;
 using System.Runtime.InteropServices;
 using MoPLauncher.Patching;
 
+const int TestYards = 25;
+
 if (args.Length != 1 || !File.Exists(args[0]))
 {
     Console.Error.WriteLine("usage: PatchSmoke <path to Wow.exe or Wow-64.exe>");
@@ -30,7 +32,7 @@ if (inFile < 0 || ClientLauncher.IndexOfWildcard(file, pattern, inFile + 1) >= 0
     return 1;
 }
 
-var pid = ClientLauncher.Launch(exe, Path.GetDirectoryName(exe)!, IPAddress.Loopback, 3724, false, false);
+var pid = ClientLauncher.Launch(exe, Path.GetDirectoryName(exe)!, IPAddress.Loopback, 3724, false, false, TestYards);
 try
 {
     var (baseAddress, size) = MainModule(pid, Path.GetFileName(exe));
@@ -93,6 +95,79 @@ try
 
     Console.WriteLine($"PASS: click test at image offset 0x{site + leaAt:X} now calls the frame hit test at 0x{hitTest:X}; " +
         $"bytes there now {Convert.ToHexString(image, site, callAt + NameplatePatch.CallLength)}.");
+
+    // The nameplate distance. The range check is now a jump to new code;
+    // that code must be what the launcher builds for the limit and exits it
+    // names, they must lie in the game, and the limit must hold 25 squared.
+    var rangePattern = (byte[])(is64 ? NameplateDistance.X64 : NameplateDistance.X86).Clone();
+    var rangeSite = is64 ? NameplateDistance.SiteX64 : NameplateDistance.SiteX86;
+    NameplateDistance.Jump(0, 0, is64).CopyTo(rangePattern, rangeSite);
+    if (!is64)
+        Array.Clear(rangePattern, rangeSite + 1, 4);            // the jump's distance: any
+    var rangeAt = NameplatePatch.FindOnce(image, rangePattern);
+    if (rangeAt < 0)
+    {
+        Console.Error.WriteLine("FAIL: the range check was not replaced by a jump.");
+        return 1;
+    }
+
+    var start = baseAddress.ToInt64();
+    var jumpAt = rangeAt + rangeSite;
+    var caveAddress = is64
+        ? BitConverter.ToInt64(image, jumpAt + 6)
+        : (uint)(start + jumpAt + 5 + BitConverter.ToInt32(image, jumpAt + 1));
+    var cave = new byte[256];
+    handle = Native.OpenProcess(Native.PROCESS_VM_READ, false, pid);
+    read = Native.ReadProcessMemory(handle, new IntPtr(caveAddress), cave, cave.Length, out _);
+    Native.CloseHandle(handle);
+    if (!read)
+    {
+        Console.Error.WriteLine($"FAIL: could not read the new code at 0x{caveAddress:X}.");
+        return 1;
+    }
+
+    // The pointer to the first nameplate must be the one the routine that
+    // picks the plate under the cursor loads. That is found from the click
+    // site as it is on disk, so its original bytes go back into a copy.
+    var unpatched = (byte[])image.Clone();
+    Array.Copy(sitePattern, leaAt, unpatched, site + leaAt, callAt - leaAt);
+    var listAddress = NameplateDistance.LocateList(unpatched, baseAddress, is64);
+
+    long limitAddress, exitAddress, shownAddress = start;
+    byte[] expected;
+    if (is64)
+    {
+        limitAddress = BitConverter.ToInt64(cave, 78);
+        exitAddress = BitConverter.ToInt64(cave, 162);
+        expected = NameplateDistance.Cave64(limitAddress, exitAddress, listAddress);
+    }
+    else
+    {
+        var limitOperand = BitConverter.ToUInt32(cave, 86);
+        limitAddress = limitOperand;
+        shownAddress = (uint)(caveAddress + 150 + BitConverter.ToInt32(cave, 146));
+        exitAddress = (uint)(caveAddress + 155 + BitConverter.ToInt32(cave, 151));
+        expected = NameplateDistance.Cave86((uint)caveAddress, limitOperand, (uint)exitAddress, (uint)shownAddress, (uint)listAddress);
+    }
+
+    bool InGame(long address) => address >= start && address < start + image.Length - 4;
+    if (!cave.AsSpan(0, expected.Length).SequenceEqual(expected)
+        || !InGame(limitAddress) || !InGame(exitAddress) || !InGame(shownAddress) || !InGame(listAddress))
+    {
+        Console.Error.WriteLine($"FAIL: the new code at 0x{caveAddress:X} is not as built: {Convert.ToHexString(cave, 0, 180)}.");
+        return 1;
+    }
+
+    var squared = BitConverter.ToSingle(image, (int)(limitAddress - start));
+    if (squared != TestYards * TestYards)
+    {
+        Console.Error.WriteLine($"FAIL: nameplate distance squared is {squared}, not {TestYards * TestYards}.");
+        return 1;
+    }
+
+    Console.WriteLine($"PASS: range check at image offset 0x{jumpAt:X} jumps to new code at 0x{caveAddress:X}; " +
+        $"limit at image offset 0x{limitAddress - start:X} holds {squared} ({TestYards} yards squared); " +
+        $"exit 0x{exitAddress - start:X}, shown 0x{shownAddress - start:X}, plate list 0x{listAddress - start:X}; code {Convert.ToHexString(cave, 0, expected.Length)}.");
     return 0;
 }
 finally
