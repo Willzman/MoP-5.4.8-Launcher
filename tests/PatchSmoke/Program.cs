@@ -116,7 +116,7 @@ try
     var caveAddress = is64
         ? BitConverter.ToInt64(image, jumpAt + 6)
         : (uint)(start + jumpAt + 5 + BitConverter.ToInt32(image, jumpAt + 1));
-    var cave = new byte[128];
+    var cave = new byte[256];
     handle = Native.OpenProcess(Native.PROCESS_VM_READ, false, pid);
     read = Native.ReadProcessMemory(handle, new IntPtr(caveAddress), cave, cave.Length, out _);
     Native.CloseHandle(handle);
@@ -126,28 +126,35 @@ try
         return 1;
     }
 
+    // The pointer to the first nameplate must be the one the routine that
+    // picks the plate under the cursor loads. That is found from the click
+    // site as it is on disk, so its original bytes go back into a copy.
+    var unpatched = (byte[])image.Clone();
+    Array.Copy(sitePattern, leaAt, unpatched, site + leaAt, callAt - leaAt);
+    var listAddress = NameplateDistance.LocateList(unpatched, baseAddress, is64);
+
     long limitAddress, exitAddress, shownAddress = start;
     byte[] expected;
     if (is64)
     {
         limitAddress = BitConverter.ToInt64(cave, 78);
-        exitAddress = BitConverter.ToInt64(cave, 100);
-        expected = NameplateDistance.Cave64(limitAddress, exitAddress);
+        exitAddress = BitConverter.ToInt64(cave, 162);
+        expected = NameplateDistance.Cave64(limitAddress, exitAddress, listAddress);
     }
     else
     {
         var limitOperand = BitConverter.ToUInt32(cave, 86);
         limitAddress = limitOperand;
-        shownAddress = (uint)(caveAddress + 102 + BitConverter.ToInt32(cave, 98));
-        exitAddress = (uint)(caveAddress + 107 + BitConverter.ToInt32(cave, 103));
-        expected = NameplateDistance.Cave86((uint)caveAddress, limitOperand, (uint)exitAddress, (uint)shownAddress);
+        shownAddress = (uint)(caveAddress + 150 + BitConverter.ToInt32(cave, 146));
+        exitAddress = (uint)(caveAddress + 155 + BitConverter.ToInt32(cave, 151));
+        expected = NameplateDistance.Cave86((uint)caveAddress, limitOperand, (uint)exitAddress, (uint)shownAddress, (uint)listAddress);
     }
 
     bool InGame(long address) => address >= start && address < start + image.Length - 4;
     if (!cave.AsSpan(0, expected.Length).SequenceEqual(expected)
-        || !InGame(limitAddress) || !InGame(exitAddress) || !InGame(shownAddress))
+        || !InGame(limitAddress) || !InGame(exitAddress) || !InGame(shownAddress) || !InGame(listAddress))
     {
-        Console.Error.WriteLine($"FAIL: the new code at 0x{caveAddress:X} is not as built: {Convert.ToHexString(cave, 0, 120)}.");
+        Console.Error.WriteLine($"FAIL: the new code at 0x{caveAddress:X} is not as built: {Convert.ToHexString(cave, 0, 180)}.");
         return 1;
     }
 
@@ -160,7 +167,7 @@ try
 
     Console.WriteLine($"PASS: range check at image offset 0x{jumpAt:X} jumps to new code at 0x{caveAddress:X}; " +
         $"limit at image offset 0x{limitAddress - start:X} holds {squared} ({TestYards} yards squared); " +
-        $"exit 0x{exitAddress - start:X}, shown 0x{shownAddress - start:X}; code {Convert.ToHexString(cave, 0, expected.Length)}.");
+        $"exit 0x{exitAddress - start:X}, shown 0x{shownAddress - start:X}, plate list 0x{listAddress - start:X}; code {Convert.ToHexString(cave, 0, expected.Length)}.");
     return 0;
 }
 finally

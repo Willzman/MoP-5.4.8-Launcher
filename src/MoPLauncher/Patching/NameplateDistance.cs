@@ -48,6 +48,16 @@ namespace MoPLauncher.Patching;
 //     jmp    shown
 // becomes "jmp new code"; see Cave86.
 //
+//  3. The new code also lets an add-on set the range while the game runs.
+//     Add-ons can't write a number the game's own code reads, except a
+//     frame's ID, so the range is taken from WorldFrame's: after
+//     WorldFrame:SetID(50) units get a nameplate within 50 yards. An ID
+//     outside 10 to 60 (it is 0 unless an add-on sets it) means "use the
+//     number from 1". WorldFrame is reached as the parent of the first
+//     nameplate in the client's list of them (the list the routine that
+//     picks the plate under the cursor walks; NameplatePatch.cs), so until
+//     the first nameplate exists the number from 1 applies.
+//
 // 0x00 bytes in the patterns are wildcards. Each pattern starts a little
 // before the replaced instructions and matches once in its client.
 public static class NameplateDistance
@@ -94,8 +104,17 @@ public static class NameplateDistance
     public const int UnitPlateX64 = 0x2E0, FrameIdX64 = 0x150, PlateGuidX64 = 0x370;
     public const int UnitPlateX86 = 0x1F8, FrameIdX86 = 0xC4, PlateGuidX86 = 0x230;
 
+    // A frame's parent (what the nameplate's GetParent virtual returns), and
+    // how far before NameplatePatch's click site the instruction that loads
+    // the first nameplate of the client's list is ("mov rbx, [rip+list]",
+    // "mov ebx, [list]").
+    public const int FrameParentX64 = 0xF8, FrameParentX86 = 0x98;
+    public const int ListLoadX64 = 0x49, ListLoadX86 = 0x44;
+
     // Image offsets found in the running game's main module.
-    internal readonly record struct Site(int Offset, int Limit, int Exit, int Shown);
+    // List is the address in the game of the pointer to the first nameplate,
+    // 0 if it wasn't found (then the range can't be set from in game).
+    internal readonly record struct Site(int Offset, int Limit, int Exit, int Shown, long List);
 
     // Finds the range check. Null if the pattern doesn't match exactly once
     // or what it points at makes no sense. image is the main module as read
@@ -126,12 +145,41 @@ public static class NameplateDistance
 
         if (limit < 0 || limit + 4 > image.Length || exit < 0 || exit >= image.Length || shown < 0 || shown >= image.Length)
             return null;
-        return new Site(site, (int)limit, exit, shown);
+        return new Site(site, (int)limit, exit, shown, LocateList(image, baseAddress, is64Bit));
     }
 
-    // The new code for the 64-bit client. limit and exit are addresses in
-    // the game.
-    internal static byte[] Cave64(long limit, long exit)
+    // The address of the client's pointer to its first nameplate, read from
+    // the instruction that loads it; 0 if that instruction isn't where it
+    // is in build 18414. image must have the click site as the client has it
+    // on disk (not yet patched).
+    internal static long LocateList(byte[] image, IntPtr baseAddress, bool is64Bit)
+    {
+        var click = NameplatePatch.FindOnce(image, is64Bit ? NameplatePatch.ClickSiteX64 : NameplatePatch.ClickSiteX86);
+        var at = click - (is64Bit ? ListLoadX64 : ListLoadX86);
+        if (click < 0 || at < 0)
+            return 0;
+
+        long list;
+        if (is64Bit)
+        {
+            if (image[at] != 0x48 || image[at + 1] != 0x8B || image[at + 2] != 0x1D)
+                return 0;
+            list = at + 7 + BitConverter.ToInt32(image, at + 3);                // rip-relative
+        }
+        else
+        {
+            if (image[at] != 0x8B || image[at + 1] != 0x1D)
+                return 0;
+            list = BitConverter.ToUInt32(image, at + 2) - baseAddress.ToInt64(); // absolute
+        }
+
+        return list < 0 || list + 8 > image.Length ? 0 : baseAddress.ToInt64() + list;
+    }
+
+    // The new code for the 64-bit client. limit, exit and list are addresses
+    // in the game; with list 0 the part that reads WorldFrame's ID is left
+    // out.
+    internal static byte[] Cave64(long limit, long exit, long list)
     {
         var code = new List<byte>
         {
@@ -163,8 +211,34 @@ public static class NameplateDistance
         code.AddRange(BitConverter.GetBytes(FrameIdX64));
         code.AddRange([0x48, 0xBA]);                    // mov    rdx, limit
         code.AddRange(BitConverter.GetBytes(limit));
+        code.AddRange([0xF3, 0x0F, 0x10, 0x02]);        // movss  xmm0, [rdx]            the limit, squared
+        if (list != 0)
+        {
+            code.AddRange([0x48, 0xBA]);                // mov    rdx, list
+            code.AddRange(BitConverter.GetBytes(list));
+            code.AddRange([
+                0x48, 0x8B, 0x12,                       // mov    rdx, [rdx]             the first nameplate
+                0xF6, 0xC2, 0x01,                       // test   dl, 1
+                0x75, 0x28,                             // jnz    compare                the list is empty
+                0x48, 0x85, 0xD2,                       // test   rdx, rdx
+                0x74, 0x23,                             // jz     compare
+                0x48, 0x8B, 0x92]);                     // mov    rdx, [rdx+FrameParent] WorldFrame
+            code.AddRange(BitConverter.GetBytes(FrameParentX64));
+            code.AddRange([
+                0x48, 0x85, 0xD2,                       // test   rdx, rdx
+                0x74, 0x17,                             // jz     compare
+                0x8B, 0x92]);                           // mov    edx, [rdx+FrameId]     the range an add-on set
+            code.AddRange(BitConverter.GetBytes(FrameIdX64));
+            code.AddRange([
+                0x83, 0xFA, MinYards,                   // cmp    edx, 10
+                0x72, 0x0C,                             // jb     compare                not set
+                0x83, 0xFA, MaxYards,                   // cmp    edx, 60
+                0x77, 0x07,                             // ja     compare
+                0x0F, 0xAF, 0xD2,                       // imul   edx, edx
+                0xF3, 0x0F, 0x2A, 0xC2]);               // cvtsi2ss xmm0, edx
+        }
         code.AddRange([
-            0x0F, 0x2F, 0x0A,                           // comiss xmm1, [rdx]            from here on: as before
+            0x0F, 0x2F, 0xC8,                           // comiss xmm1, xmm0             compare: from here on, as before
             0x77, 0x05,                                 // ja     +5
             0xBB, 0x01, 0x00, 0x00, 0x00,               // mov    ebx, 1
             0x8B, 0xC3,                                 // mov    eax, ebx
@@ -176,8 +250,9 @@ public static class NameplateDistance
 
     // The new code for the 32-bit client, to be placed at address cave.
     // limitOperand is the limit's address as the client's own instruction
-    // has it; exit and shown are addresses in the game.
-    internal static byte[] Cave86(uint cave, uint limitOperand, uint exit, uint shown)
+    // has it; exit, shown and list are addresses in the game; with list 0
+    // the part that reads WorldFrame's ID is left out.
+    internal static byte[] Cave86(uint cave, uint limitOperand, uint exit, uint shown, uint list)
     {
         var code = new List<byte>
         {
@@ -209,10 +284,34 @@ public static class NameplateDistance
             0x0B, 0xCA,                                 // or     ecx, edx
             0x89, 0x88]);                               // mov    [eax+FrameId], ecx
         code.AddRange(BitConverter.GetBytes(FrameIdX86));
-        code.AddRange([0xF3, 0x0F, 0x10, 0x05]);        // movss  xmm0, [limit]          from here on: as before
+        code.AddRange([0xF3, 0x0F, 0x10, 0x05]);        // movss  xmm0, [limit]          the limit, squared
         code.AddRange(BitConverter.GetBytes(limitOperand));
+        if (list != 0)
+        {
+            code.AddRange([0x8B, 0x15]);                // mov    edx, [list]            the first nameplate
+            code.AddRange(BitConverter.GetBytes(list));
+            code.AddRange([
+                0xF6, 0xC2, 0x01,                       // test   dl, 1
+                0x75, 0x25,                             // jnz    compare                the list is empty
+                0x85, 0xD2,                             // test   edx, edx
+                0x74, 0x21,                             // jz     compare
+                0x8B, 0x92]);                           // mov    edx, [edx+FrameParent] WorldFrame
+            code.AddRange(BitConverter.GetBytes(FrameParentX86));
+            code.AddRange([
+                0x85, 0xD2,                             // test   edx, edx
+                0x74, 0x17,                             // jz     compare
+                0x8B, 0x92]);                           // mov    edx, [edx+FrameId]     the range an add-on set
+            code.AddRange(BitConverter.GetBytes(FrameIdX86));
+            code.AddRange([
+                0x83, 0xFA, MinYards,                   // cmp    edx, 10
+                0x72, 0x0C,                             // jb     compare                not set
+                0x83, 0xFA, MaxYards,                   // cmp    edx, 60
+                0x77, 0x07,                             // ja     compare
+                0x0F, 0xAF, 0xD2,                       // imul   edx, edx
+                0xF3, 0x0F, 0x2A, 0xC2]);               // cvtsi2ss xmm0, edx
+        }
         code.AddRange([
-            0x33, 0xC0,                                 // xor    eax, eax
+            0x33, 0xC0,                                 // xor    eax, eax               compare: from here on, as before
             0x0F, 0x2F, 0xC1,                           // comiss xmm0, xmm1
             0x72, 0x05,                                 // jb     +5
             0xE9]);                                     // jmp    shown
@@ -258,11 +357,11 @@ public static class NameplateDistance
         }
 
         var start = baseAddress.ToInt64();
-        var block = RemoteMemory.AllocateExecutable(hProcess, 128, "the nameplate distance code");
+        var block = RemoteMemory.AllocateExecutable(hProcess, 256, "the nameplate distance code");
         var cave = is64Bit
-            ? Cave64(start + found.Limit, start + found.Exit)
+            ? Cave64(start + found.Limit, start + found.Exit, found.List)
             : Cave86((uint)block.ToInt64(), BitConverter.ToUInt32(image, found.Offset + 4),
-                (uint)(start + found.Exit), (uint)(start + found.Shown));
+                (uint)(start + found.Exit), (uint)(start + found.Shown), (uint)found.List);
         RemoteMemory.WriteCode(hProcess, block, cave, "the nameplate distance code");
         RemoteMemory.WriteCode(hProcess, IntPtr.Add(baseAddress, found.Offset),
             Jump(start + found.Offset, block.ToInt64(), is64Bit), "the nameplate range check");
