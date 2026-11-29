@@ -4,7 +4,7 @@
         xmlns:local="clr-namespace:MoPLauncher"
         Title="Mists of Pandaria Launcher"
         Width="1180" Height="720"
-        MinWidth="1090" MinHeight="620"
+        MinWidth="1130" MinHeight="620"
         Icon="Assets/icon.ico"
         WindowStartupLocation="CenterScreen"
         Background="{StaticResource InkBrush}"
@@ -67,6 +67,7 @@
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
 
                 <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,36,0">
@@ -91,9 +92,6 @@
                         <Button Style="{StaticResource LinkButton}" Content="Open game folder"
                                 Click="OpenGameFolder_Click"/>
                         <TextBlock Text="·" FontSize="13" Margin="9,0" Foreground="{StaticResource MutedBrush}"/>
-                        <Button Style="{StaticResource LinkButton}" Content="Add-ons"
-                                Click="OpenAddons_Click"/>
-                        <TextBlock Text="·" FontSize="13" Margin="9,0" Foreground="{StaticResource MutedBrush}"/>
                         <Button Style="{StaticResource LinkButton}" Content="Clear screenshots"
                                 Click="ClearScreenshots_Click"/>
                         <TextBlock Text="·" FontSize="13" Margin="9,0" Foreground="{StaticResource MutedBrush}"/>
@@ -101,7 +99,13 @@
                     </StackPanel>
                 </StackPanel>
 
-                <Button x:Name="MusicButton" Grid.Column="1" Style="{StaticResource GhostButton}" Content="♪"
+                <!-- Add-ons: as tall as Play, quieter, to the left of the small buttons. -->
+                <Button x:Name="AddonsButton" Grid.Column="1" Style="{StaticResource GhostButton}" Content="ADD-ONS"
+                        Width="124" Height="58" Margin="0,0,8,0" Padding="0" FontSize="15" FontWeight="SemiBold"
+                        FontFamily="{StaticResource DisplayFont}" Foreground="{StaticResource GoldBrush}"
+                        VerticalAlignment="Top" ToolTip="Install and update add-ons" Click="OpenAddons_Click"/>
+
+                <Button x:Name="MusicButton" Grid.Column="2" Style="{StaticResource GhostButton}" Content="♪"
                         Width="46" Height="58" Margin="0,0,8,0" Padding="0" FontSize="20"
                         VerticalAlignment="Top" ToolTip="Music" Click="MusicButton_Click"/>
 
@@ -126,7 +130,7 @@
                     </Border>
                 </Popup>
 
-                <StackPanel Grid.Column="2" Width="250">
+                <StackPanel Grid.Column="3" Width="250">
                     <Button x:Name="PlayButton" Style="{StaticResource PlayButton}" Content="Play"
                             Height="58" Click="PlayButton_Click"/>
                     <!-- Who and where the game was last played. The account and the realm
@@ -156,13 +160,13 @@
                     </Border>
                 </Popup>
 
-                <Button x:Name="MoreButton" Grid.Column="3" Style="{StaticResource GhostButton}" Content="···"
+                <Button x:Name="MoreButton" Grid.Column="4" Style="{StaticResource GhostButton}" Content="···"
                         Width="46" Height="58" Margin="8,0,0,0" Padding="0" FontSize="18"
                         VerticalAlignment="Top" ToolTip="More" Click="MoreButton_Click"/>
 
                 <Popup x:Name="MorePopup" PlacementTarget="{Binding ElementName=MoreButton}" Placement="Top"
-                       HorizontalOffset="-204" VerticalOffset="-8" StaysOpen="False" AllowsTransparency="True">
-                    <Border Width="250" Background="#F50E1A1C" BorderBrush="{StaticResource HairlineBrush}"
+                       HorizontalOffset="-244" VerticalOffset="-8" StaysOpen="False" AllowsTransparency="True">
+                    <Border Width="290" Background="#F50E1A1C" BorderBrush="{StaticResource HairlineBrush}"
                             BorderThickness="1" CornerRadius="6" Padding="5">
                         <StackPanel>
                             <Button x:Name="SkipUpdateRow" Style="{StaticResource MenuRow}"
