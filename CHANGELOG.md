@@ -5,7 +5,7 @@ launcher shows in its "What's new" panel.
 
 ## 1.10.0
 
-- Nameplate add-ons can now keep stacked nameplates clickable in combat: the game no longer stops an add-on from moving a nameplate's clickable area while you fight. With the SkyPlates add-on this gives neatly stacked plates that you can click where you see them. Nothing changes if you don't use a nameplate add-on.
+- Nameplate add-ons can now keep stacked nameplates clickable in combat: an add-on can now move the spot where a nameplate is clicked, also while you fight. With the SkyPlates add-on this gives neatly stacked plates that you can click where you see them. Nothing changes if you don't use a nameplate add-on.
 
 ## 1.9.0
 

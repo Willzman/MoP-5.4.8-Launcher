@@ -139,7 +139,7 @@ public static class ClientLauncher
                 throw new InvalidOperationException(
                     $"{Path.GetFileName(exePath)} doesn't look like a Mists of Pandaria 5.4.8 (build 18414) client.");
 
-            // Nameplates that add-ons may adjust in combat. Not needed to
+            // Nameplates whose click area add-ons may move. Not needed to
             // play: if it can't be applied, nameplate add-ons fall back to
             // what the unpatched client allows.
             try

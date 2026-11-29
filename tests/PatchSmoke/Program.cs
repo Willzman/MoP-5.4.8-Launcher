@@ -67,6 +67,32 @@ try
 
     Console.WriteLine($"PASS: {(is64 ? "64" : "32")}-bit client, call removed at image offset 0x{at:X} " +
         $"(address 0x{baseAddress.ToInt64() + at:X}); bytes there now {Convert.ToHexString(image, at, 8)}.");
+
+    // The click test: the plate's rectangle test is gone, and in its place is
+    // "load the plate" and a call that lands on the frame hit test.
+    var sitePattern = is64 ? NameplatePatch.ClickSiteX64 : NameplatePatch.ClickSiteX86;
+    var leaAt = is64 ? NameplatePatch.ClickLeaX64 : NameplatePatch.ClickLeaX86;
+    var callAt = is64 ? NameplatePatch.ClickCallX64 : NameplatePatch.ClickCallX86;
+    var patchedSite = (byte[])sitePattern.Clone();
+    (is64 ? NameplatePatch.ClickSiteX64Patched : NameplatePatch.ClickSiteX86Patched).CopyTo(patchedSite, leaAt);
+
+    var site = NameplatePatch.FindOnce(image, patchedSite);
+    var hitTest = NameplatePatch.FindOnce(image, is64 ? NameplatePatch.HitTestX64 : NameplatePatch.HitTestX86);
+    if (site < 0 || hitTest < 0 || ClientLauncher.IndexOfWildcard(image, sitePattern, 0) >= 0)
+    {
+        Console.Error.WriteLine($"FAIL: click test not patched (site {site}, hit test {hitTest}).");
+        return 1;
+    }
+
+    var target = site + callAt + NameplatePatch.CallLength + BitConverter.ToInt32(image, site + callAt + 1);
+    if (target != hitTest)
+    {
+        Console.Error.WriteLine($"FAIL: the click test calls image offset 0x{target:X}, not the frame hit test at 0x{hitTest:X}.");
+        return 1;
+    }
+
+    Console.WriteLine($"PASS: click test at image offset 0x{site + leaAt:X} now calls the frame hit test at 0x{hitTest:X}; " +
+        $"bytes there now {Convert.ToHexString(image, site, callAt + NameplatePatch.CallLength)}.");
     return 0;
 }
 finally
