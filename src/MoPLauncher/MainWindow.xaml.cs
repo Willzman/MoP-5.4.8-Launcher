@@ -463,6 +463,7 @@ public partial class MainWindow : Window
             var clearCache = _config.ClearCacheOnLaunch;
             var redirect = _config.RedirectAllConnections;
             var wideMenus = _config.WideMenus;
+            var nameplateYards = _config.NameplateDistance;
             var account = _config.AccountName.Trim();
             var realm = _config.Realm.Trim();
             var password = _config.AutoLogin && account.Length > 0
@@ -487,7 +488,7 @@ public partial class MainWindow : Window
                 if (realm.Length > 0)
                     ConfigWtf.Set(folder, "realmName", realm);
 
-                return ClientLauncher.Launch(exePath, folder, endpoint.Address, endpoint.Port, redirect, wideMenus);
+                return ClientLauncher.Launch(exePath, folder, endpoint.Address, endpoint.Port, redirect, wideMenus, nameplateYards);
             });
 
             // The game has its own music from here on.
@@ -642,6 +643,18 @@ public partial class MainWindow : Window
         _config.MusicVolume = e.NewValue / 100;
         _music.Volume = _config.MusicVolume;
         VolumeText.Text = $"{e.NewValue:0}%";
+    }
+
+    private void NameplateSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+    {
+        if (NameplateText != null)
+            ShowNameplateDistance();
+    }
+
+    private void ShowNameplateDistance()
+    {
+        var yards = (int)Math.Round(NameplateSlider.Value);
+        NameplateText.Text = yards == NameplateDistance.DefaultYards ? $"{yards} yards (the game's own)" : $"{yards} yards";
     }
 
     private async void MusicToggle_Click(object sender, RoutedEventArgs e)
@@ -941,6 +954,8 @@ public partial class MainWindow : Window
         ClearCacheBox.IsChecked = _config.ClearCacheOnLaunch;
         RedirectBox.IsChecked = _config.RedirectAllConnections;
         WideMenusBox.IsChecked = _config.WideMenus;
+        NameplateSlider.Value = Math.Clamp(_config.NameplateDistance, NameplateDistance.MinYards, NameplateDistance.MaxYards);
+        ShowNameplateDistance();
         AccountBox.Text = _config.AccountName;
         AutoLoginBox.IsChecked = _config.AutoLogin;
         FeedbackBox.IsChecked = _config.FeedbackUploads;
@@ -979,6 +994,7 @@ public partial class MainWindow : Window
             ClearCacheOnLaunch = ClearCacheBox.IsChecked == true,
             RedirectAllConnections = RedirectBox.IsChecked == true,
             WideMenus = WideMenusBox.IsChecked == true,
+            NameplateDistance = (int)Math.Round(NameplateSlider.Value),
             AccountName = AccountBox.Text.Trim(),
             AutoLogin = AutoLoginBox.IsChecked == true,
             MusicEnabled = _config.MusicEnabled,

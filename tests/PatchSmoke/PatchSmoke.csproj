@@ -19,6 +19,7 @@
     <Compile Include="..\..\src\MoPLauncher\Patching\DnsResolverHook.cs" Link="Patching\DnsResolverHook.cs" />
     <Compile Include="..\..\src\MoPLauncher\Patching\LoginFlowPatches.cs" Link="Patching\LoginFlowPatches.cs" />
     <Compile Include="..\..\src\MoPLauncher\Patching\NameplatePatch.cs" Link="Patching\NameplatePatch.cs" />
+    <Compile Include="..\..\src\MoPLauncher\Patching\NameplateDistance.cs" Link="Patching\NameplateDistance.cs" />
     <Compile Include="..\..\src\MoPLauncher\Patching\Native.cs" Link="Patching\Native.cs" />
     <Compile Include="..\..\src\MoPLauncher\Patching\PeImportTable.cs" Link="Patching\PeImportTable.cs" />
     <Compile Include="..\..\src\MoPLauncher\Patching\RemoteMemory.cs" Link="Patching\RemoteMemory.cs" />

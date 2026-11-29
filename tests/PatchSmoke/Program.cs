@@ -12,6 +12,8 @@ using System.Net;
 using System.Runtime.InteropServices;
 using MoPLauncher.Patching;
 
+const int TestYards = 25;
+
 if (args.Length != 1 || !File.Exists(args[0]))
 {
     Console.Error.WriteLine("usage: PatchSmoke <path to Wow.exe or Wow-64.exe>");
@@ -30,7 +32,7 @@ if (inFile < 0 || ClientLauncher.IndexOfWildcard(file, pattern, inFile + 1) >= 0
     return 1;
 }
 
-var pid = ClientLauncher.Launch(exe, Path.GetDirectoryName(exe)!, IPAddress.Loopback, 3724, false, false);
+var pid = ClientLauncher.Launch(exe, Path.GetDirectoryName(exe)!, IPAddress.Loopback, 3724, false, false, TestYards);
 try
 {
     var (baseAddress, size) = MainModule(pid, Path.GetFileName(exe));
@@ -93,6 +95,17 @@ try
 
     Console.WriteLine($"PASS: click test at image offset 0x{site + leaAt:X} now calls the frame hit test at 0x{hitTest:X}; " +
         $"bytes there now {Convert.ToHexString(image, site, callAt + NameplatePatch.CallLength)}.");
+
+    // The nameplate distance: the number the range check reads is now 25 squared.
+    var distanceAt = NameplateDistance.Locate(image, baseAddress, is64);
+    var squared = distanceAt < 0 ? float.NaN : BitConverter.ToSingle(image, distanceAt);
+    if (squared != TestYards * TestYards)
+    {
+        Console.Error.WriteLine($"FAIL: nameplate distance squared is {squared} at image offset 0x{distanceAt:X}, not {TestYards * TestYards}.");
+        return 1;
+    }
+
+    Console.WriteLine($"PASS: nameplate distance at image offset 0x{distanceAt:X} now holds {squared} ({TestYards} yards squared).");
     return 0;
 }
 finally

@@ -3,6 +3,10 @@
 Each `## version` section becomes the notes of that release, and is what the
 launcher shows in its "What's new" panel.
 
+## 1.11.0
+
+- New **Nameplate distance** slider in Settings: how far away enemies and other units still show a nameplate (10 to 60 yards; the game's own is 41). Lower it to keep the plates of far-off packs, and of mobs on other floors, off your screen. It takes effect the next time the game starts.
+
 ## 1.10.0
 
 - Nameplate add-ons can now keep stacked nameplates clickable in combat: an add-on can now move the spot where a nameplate is clicked, also while you fight. With the SkyPlates add-on this gives neatly stacked plates that you can click where you see them. Nothing changes if you don't use a nameplate add-on.

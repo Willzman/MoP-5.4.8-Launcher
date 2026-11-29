@@ -18,8 +18,9 @@ namespace MoPLauncher.Patching;
 //   3. connect is hooked so every IPv4 connection goes to the server,
 //   4. five small login-flow patches make the client use the classic
 //      realmlist login instead of the Battle.net one.
-// Two more are this launcher's own: the nameplate patch (NameplatePatch.cs)
-// and, with the setting on, the wide screen fix (WideScreenGlueFix.cs).
+// The rest are this launcher's own: the nameplate patch (NameplatePatch.cs),
+// the nameplate distance from Settings (NameplateDistance.cs) and, with the
+// setting on, the wide screen fix (WideScreenGlueFix.cs).
 //
 // The process is started normally rather than suspended: a suspended 32-bit
 // client isn't far enough along for its modules to be enumerated from a
@@ -42,7 +43,7 @@ public static class ClientLauncher
 
     // Returns the process id of the started client.
     public static int Launch(string exePath, string workingDirectory, IPAddress server, int loginPort, bool redirectAllConnections,
-        bool wideMenus)
+        bool wideMenus, int nameplateYards = NameplateDistance.DefaultYards)
     {
         if (server.AddressFamily != AddressFamily.InterNetwork)
             throw new NotSupportedException("Only IPv4 server addresses are supported.");
@@ -61,7 +62,7 @@ public static class ClientLauncher
 
         try
         {
-            Patch(processInfo.dwProcessId, exePath, exeFile, is64Bit, server, loginPort, redirectAllConnections, wideMenus);
+            Patch(processInfo.dwProcessId, exePath, exeFile, is64Bit, server, loginPort, redirectAllConnections, wideMenus, nameplateYards);
             return processInfo.dwProcessId;
         }
         catch
@@ -79,7 +80,7 @@ public static class ClientLauncher
     }
 
     private static void Patch(int processId, string exePath, byte[] exeFile, bool is64Bit,
-        IPAddress server, int loginPort, bool redirectAllConnections, bool wideMenus)
+        IPAddress server, int loginPort, bool redirectAllConnections, bool wideMenus, int nameplateYards)
     {
         var (baseAddress, moduleSize) = GetMainModule(processId, Path.GetFileName(exePath));
 
@@ -145,6 +146,16 @@ public static class ClientLauncher
             try
             {
                 NameplatePatch.Install(hProcess, baseAddress, image, is64Bit);
+            }
+            catch (Win32Exception)
+            {
+            }
+
+            // The nameplate distance from Settings; nothing is written for
+            // the game's own 41 yards. Not needed to play.
+            try
+            {
+                NameplateDistance.Install(hProcess, baseAddress, image, is64Bit, nameplateYards);
             }
             catch (Win32Exception)
             {
