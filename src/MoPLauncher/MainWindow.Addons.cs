@@ -92,7 +92,10 @@ public partial class MainWindow
         {
             var required = ClientFiles.RequiredAddOns.Any(r => r.TrimStart('!').Equals(name, StringComparison.OrdinalIgnoreCase));
             AddonList.Children.Add(AddonRow(name,
-                required ? "Required by the realm: catches errors and sends your bug reports." : "Comes with the launcher.",
+                !required ? "Comes with the launcher."
+                : name.Equals("SoloQueue", StringComparison.OrdinalIgnoreCase)
+                    ? "Required by the realm: queue for dungeons on your own."
+                    : "Required by the realm: catches errors and sends your bug reports.",
                 _clientFilesNeeded ? "Press Install on the main window" : required ? "Required · installed" : "Installed",
                 isChecked: true, canToggle: false, onToggle: null, action: null, onAction: null));
         }

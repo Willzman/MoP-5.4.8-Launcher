@@ -175,8 +175,8 @@ server** in Settings.
   GitHub; the files written are listed in `.moplauncher-files` in the add-on's folder, and an
   update removes listed files the add-on no longer has. `dotnet run --project tests/AddonSmoke`
   checks all of this against GitHub with a pretend game folder.
-- **Required add-ons:** `ClientFiles.RequiredAddOns` (the error catcher and the bug report
-  window) are shown ticked and locked in **Add-ons**, and before each launch any `disabled` line
+- **Required add-ons:** `ClientFiles.RequiredAddOns` (the error catcher, the bug report
+  window and Solo Queue) are shown ticked and locked in **Add-ons**, and before each launch any `disabled` line
   for them in a character's `WTF\...\AddOns.txt` is set back to `enabled`.
 - **Release an update:** bump `<Version>` in
   [`src/MoPLauncher/MoPLauncher.csproj`](src/MoPLauncher/MoPLauncher.csproj), add a section for it

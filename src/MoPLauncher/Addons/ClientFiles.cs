@@ -36,10 +36,11 @@ public static class ClientFiles
         .Distinct(StringComparer.OrdinalIgnoreCase)
         .ToList();
 
-    // The add-ons the realm needs running (folder names): the error catcher
-    // and the bug report window. The launcher installs them with the rest
-    // and switches them back on if the game's add-on list has them off.
-    public static IReadOnlyList<string> RequiredAddOns { get; } = ["!ErrorCatcher", "BugReport"];
+    // The add-ons the realm needs running (folder names): the error catcher,
+    // the bug report window and Solo Queue. The launcher installs them with
+    // the rest and switches them back on if the game's add-on list has them
+    // off.
+    public static IReadOnlyList<string> RequiredAddOns { get; } = ["!ErrorCatcher", "BugReport", "SoloQueue"];
 
     // Sets the required add-ons back to enabled in every character's
     // AddOns.txt (WTF\Account\<account>\<realm>\<character>\AddOns.txt,

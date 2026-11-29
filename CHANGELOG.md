@@ -7,7 +7,7 @@ launcher shows in its "What's new" panel.
 
 - New **Add-ons** window (next to Settings, and in the ··· menu): tick an add-on to install it in your game folder, untick it to remove it. It starts with SkyPlates, the realm's nameplates. When an add-on you have gets a new version the launcher tells you, and **Update** brings it in; your add-on settings are kept.
 - The server's add-ons and patches are now required: **Play without installing** is gone from the ··· menu, so Play installs them before the game starts.
-- The realm's bug catcher add-ons are listed there as required, and are switched back on when the game starts if they were turned off in the game's add-on list.
+- The realm's bug catcher add-ons and Solo Queue are listed there as required, and are switched back on when the game starts if they were turned off in the game's add-on list.
 
 ## 1.12.0
 
