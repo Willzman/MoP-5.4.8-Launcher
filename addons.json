@@ -6,6 +6,13 @@
       "repository": "Willzman/5.4.8-Skyplates",
       "branch": "main",
       "folders": ["SkyPlates"]
+    },
+    {
+      "name": "SkyQuest",
+      "description": "Quest helper: quest givers, objectives and turn-ins on the world map and minimap, with quest details in tooltips. A 5.4.8 port of Questie (first version, still being tested).",
+      "repository": "Willzman/Questie-5.4.8",
+      "branch": "main",
+      "folders": ["SkyQuest"]
     }
   ]
 }
