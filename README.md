@@ -165,6 +165,19 @@ server** in Settings.
   `ClientFiles\Data\…`). They are embedded in the exe; players whose game folder lacks them (or has
   older ones) see **Install add-ons & patches** on the Play button, and **Remove server add-ons and
   patches** takes them out. A file dropped from `ClientFiles` is removed on the player's next install.
+- **Offer an optional add-on:** add it to [`addons.json`](addons.json) on `main`: a name, a line
+  of description, its GitHub `repository` (`owner/name`), the `branch` (default `main`) and the
+  add-on `folders` in that repository (default: one folder with the add-on's name, holding
+  `<Folder>.toc`). Installed launchers read that file when they start, so no launcher release is
+  needed. Players tick it in **Add-ons** to install it into `Interface\AddOns`. An update is
+  offered when the `## Version:` line of the first folder's `.toc` on the branch differs from the
+  installed one, so bump that line to publish one. Installing downloads the branch's zip from
+  GitHub; the files written are listed in `.moplauncher-files` in the add-on's folder, and an
+  update removes listed files the add-on no longer has. `dotnet run --project tests/AddonSmoke`
+  checks all of this against GitHub with a pretend game folder.
+- **Required add-ons:** `ClientFiles.RequiredAddOns` (the error catcher and the bug report
+  window) are shown ticked and locked in **Add-ons**, and before each launch any `disabled` line
+  for them in a character's `WTF\...\AddOns.txt` is set back to `enabled`.
 - **Release an update:** bump `<Version>` in
   [`src/MoPLauncher/MoPLauncher.csproj`](src/MoPLauncher/MoPLauncher.csproj), add a section for it
   to [`CHANGELOG.md`](CHANGELOG.md), and push to `main`. The workflow builds the launcher and

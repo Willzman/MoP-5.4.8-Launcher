@@ -1,0 +1,11 @@
+{
+  "addons": [
+    {
+      "name": "SkyPlates",
+      "description": "Modern nameplates: class and threat colours, cast bars, your debuffs, quest icons, boss skulls, smooth stacking and distance fading.",
+      "repository": "Willzman/5.4.8-Skyplates",
+      "branch": "main",
+      "folders": ["SkyPlates"]
+    }
+  ]
+}

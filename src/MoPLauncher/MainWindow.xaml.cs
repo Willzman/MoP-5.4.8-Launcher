@@ -17,7 +17,7 @@ using MoPLauncher.Update;
 
 namespace MoPLauncher;
 
-public partial class MainWindow : Window
+public partial class MainWindow : Window  // the Add-ons window is in MainWindow.Addons.cs
 {
     private readonly ConfigStore _store = new();
     private LauncherConfig _config;
@@ -114,6 +114,7 @@ public partial class MainWindow : Window
             // Whatever the last session left while the launcher was closed.
             _ = _feedback.RunAsync(_config, sessionOver: _gameProcessId is null, "launcher start");
             await CheckForUpdatesAsync(announce: false);
+            _ = RefreshAddonsAsync(announce: false);
         };
     }
 
@@ -487,6 +488,9 @@ public partial class MainWindow : Window
                 // The game enters the realm it remembers by this name.
                 if (realm.Length > 0)
                     ConfigWtf.Set(folder, "realmName", realm);
+                // The realm's bug catcher stays on, whatever the game's
+                // add-on list was left at.
+                ClientFiles.EnableRequired(folder);
 
                 return ClientLauncher.Launch(exePath, folder, endpoint.Address, endpoint.Port, redirect, wideMenus, nameplateYards);
             });
@@ -1105,6 +1109,11 @@ public partial class MainWindow : Window
         if (e.Key == Key.Escape && SettingsOverlay.Visibility == Visibility.Visible)
         {
             HideSettings();
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Escape && AddonsOverlay.Visibility == Visibility.Visible)
+        {
+            HideAddons();
             e.Handled = true;
         }
     }

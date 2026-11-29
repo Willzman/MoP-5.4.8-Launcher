@@ -36,6 +36,54 @@ public static class ClientFiles
         .Distinct(StringComparer.OrdinalIgnoreCase)
         .ToList();
 
+    // The add-ons the realm needs running (folder names): the error catcher
+    // and the bug report window. The launcher installs them with the rest
+    // and switches them back on if the game's add-on list has them off.
+    public static IReadOnlyList<string> RequiredAddOns { get; } = ["!ErrorCatcher", "BugReport"];
+
+    // Sets the required add-ons back to enabled in every character's
+    // AddOns.txt (WTF\Account\<account>\<realm>\<character>\AddOns.txt,
+    // lines of "Name: enabled" or "Name: disabled"; an add-on without a line
+    // is on). Returns how many lines were changed; never throws.
+    public static int EnableRequired(string clientLocation)
+    {
+        var changed = 0;
+        try
+        {
+            var accounts = Path.Combine(clientLocation, "WTF", "Account");
+            if (!Directory.Exists(accounts))
+                return 0;
+
+            foreach (var file in Directory.EnumerateFiles(accounts, "AddOns.txt", SearchOption.AllDirectories))
+            {
+                var lines = File.ReadAllLines(file);
+                var touched = false;
+                for (var i = 0; i < lines.Length; i++)
+                {
+                    var colon = lines[i].IndexOf(':');
+                    if (colon <= 0 || !lines[i][(colon + 1)..].Trim().Equals("disabled", StringComparison.OrdinalIgnoreCase))
+                        continue;
+
+                    var name = lines[i][..colon].Trim();
+                    if (RequiredAddOns.Contains(name, StringComparer.OrdinalIgnoreCase))
+                    {
+                        lines[i] = name + ": enabled";
+                        touched = true;
+                        changed++;
+                    }
+                }
+
+                if (touched)
+                    File.WriteAllLines(file, lines);
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+        }
+
+        return changed;
+    }
+
     // True when a shipped file is missing or different in the game folder, or
     // a file an older launcher installed is still there and no longer shipped.
     public static bool NeedsInstall(string clientLocation)

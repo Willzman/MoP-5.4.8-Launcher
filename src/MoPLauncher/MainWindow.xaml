@@ -91,8 +91,8 @@
                         <Button Style="{StaticResource LinkButton}" Content="Open game folder"
                                 Click="OpenGameFolder_Click"/>
                         <TextBlock Text="·" FontSize="13" Margin="9,0" Foreground="{StaticResource MutedBrush}"/>
-                        <Button Style="{StaticResource LinkButton}" Content="Open AddOns folder"
-                                Click="OpenAddOnsFolder_Click"/>
+                        <Button Style="{StaticResource LinkButton}" Content="Add-ons"
+                                Click="OpenAddons_Click"/>
                         <TextBlock Text="·" FontSize="13" Margin="9,0" Foreground="{StaticResource MutedBrush}"/>
                         <Button Style="{StaticResource LinkButton}" Content="Clear screenshots"
                                 Click="ClearScreenshots_Click"/>
@@ -172,6 +172,7 @@
                             <Button Style="{StaticResource MenuRow}" Content="Settings" Click="OpenSettings_Click"/>
                             <Button Style="{StaticResource MenuRow}" Content="Open game folder"
                                     Click="OpenGameFolder_Click"/>
+                            <Button Style="{StaticResource MenuRow}" Content="Add-ons" Click="OpenAddons_Click"/>
                             <Button Style="{StaticResource MenuRow}" Content="Open AddOns folder"
                                     Click="OpenAddOnsFolder_Click"/>
                             <Button Style="{StaticResource MenuRow}" Content="Clear screenshots"
@@ -277,6 +278,50 @@
                     </StackPanel>
                 </StackPanel>
                 </ScrollViewer>
+            </Border>
+        </Grid>
+
+        <!-- Add-ons -->
+        <Grid x:Name="AddonsOverlay" Grid.RowSpan="2" Background="#C0000000" Visibility="Collapsed">
+            <Border Width="576" Margin="0,16" HorizontalAlignment="Center" VerticalAlignment="Center"
+                    Background="#FA0C1719" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1"
+                    CornerRadius="6" Padding="30,26,30,26">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <StackPanel>
+                        <TextBlock Text="Add-ons" FontFamily="{StaticResource DisplayFont}" FontWeight="Bold"
+                                   FontSize="24" Foreground="{StaticResource GoldBrush}"/>
+                        <TextBlock Style="{StaticResource Hint}" Margin="0,6,0,18"
+                                   Text="Tick an add-on to install it in your game folder, untick it to remove it. Updates come straight from each add-on's page on GitHub."/>
+                    </StackPanel>
+                    <ScrollViewer Grid.Row="1" MaxHeight="380" VerticalScrollBarVisibility="Auto" Focusable="False">
+                        <StackPanel x:Name="AddonList" Margin="0,0,10,0"/>
+                    </ScrollViewer>
+                    <StackPanel Grid.Row="2">
+                        <TextBlock x:Name="AddonsNote" Style="{StaticResource Hint}" Margin="0,6,0,0"/>
+                        <Grid Margin="0,18,0,0">
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
+                                <Button Style="{StaticResource LinkButton}" Content="Check for updates"
+                                        VerticalAlignment="Center" Click="AddonsCheck_Click"/>
+                                <TextBlock Text="·" FontSize="13" Margin="9,0" VerticalAlignment="Center"
+                                           Foreground="{StaticResource MutedBrush}"/>
+                                <Button Style="{StaticResource LinkButton}" Content="Open AddOns folder"
+                                        VerticalAlignment="Center" Click="OpenAddOnsFolder_Click"/>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                <Button x:Name="AddonsUpdateAll" Style="{StaticResource GhostButton}" Content="Update all"
+                                        Height="40" Width="110" Margin="0,0,10,0" Visibility="Collapsed"
+                                        Click="AddonsUpdateAll_Click"/>
+                                <Button Style="{StaticResource PlayButton}" Content="Done" Height="40" Width="140"
+                                        FontSize="16" Click="AddonsClose_Click"/>
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </Grid>
             </Border>
         </Grid>
     </Grid>
