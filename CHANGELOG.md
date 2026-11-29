@@ -5,7 +5,8 @@ launcher shows in its "What's new" panel.
 
 ## 1.11.0
 
-- New **Nameplate distance** slider in Settings: how far away enemies and other units still show a nameplate (10 to 60 yards; the game's own is 41). Lower it to keep the plates of far-off packs, and of mobs on other floors, off your screen. It takes effect the next time the game starts.
+- Nameplate add-ons can now tell how far away each nameplate's mob is, so they can fade or hide the far ones. With SkyPlates 1.7 this gives **Fade beyond** and **Hide beyond** sliders in the add-on's options (`/skyplates`), which keep the plates of far-off packs, and of mobs on other floors, out of your way. Nothing changes if you don't use a nameplate add-on.
+- Choosing the 32-bit game in Settings now really starts the 32-bit game; on 64-bit Windows it used to hand over to the 64-bit one, which then ran without the launcher's patches.
 
 ## 1.10.0
 

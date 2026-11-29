@@ -96,16 +96,71 @@ try
     Console.WriteLine($"PASS: click test at image offset 0x{site + leaAt:X} now calls the frame hit test at 0x{hitTest:X}; " +
         $"bytes there now {Convert.ToHexString(image, site, callAt + NameplatePatch.CallLength)}.");
 
-    // The nameplate distance: the number the range check reads is now 25 squared.
-    var distanceAt = NameplateDistance.Locate(image, baseAddress, is64);
-    var squared = distanceAt < 0 ? float.NaN : BitConverter.ToSingle(image, distanceAt);
-    if (squared != TestYards * TestYards)
+    // The nameplate distance. The range check is now a jump to new code;
+    // that code must be what the launcher builds for the limit and exits it
+    // names, they must lie in the game, and the limit must hold 25 squared.
+    var rangePattern = (byte[])(is64 ? NameplateDistance.X64 : NameplateDistance.X86).Clone();
+    var rangeSite = is64 ? NameplateDistance.SiteX64 : NameplateDistance.SiteX86;
+    NameplateDistance.Jump(0, 0, is64).CopyTo(rangePattern, rangeSite);
+    if (!is64)
+        Array.Clear(rangePattern, rangeSite + 1, 4);            // the jump's distance: any
+    var rangeAt = NameplatePatch.FindOnce(image, rangePattern);
+    if (rangeAt < 0)
     {
-        Console.Error.WriteLine($"FAIL: nameplate distance squared is {squared} at image offset 0x{distanceAt:X}, not {TestYards * TestYards}.");
+        Console.Error.WriteLine("FAIL: the range check was not replaced by a jump.");
         return 1;
     }
 
-    Console.WriteLine($"PASS: nameplate distance at image offset 0x{distanceAt:X} now holds {squared} ({TestYards} yards squared).");
+    var start = baseAddress.ToInt64();
+    var jumpAt = rangeAt + rangeSite;
+    var caveAddress = is64
+        ? BitConverter.ToInt64(image, jumpAt + 6)
+        : (uint)(start + jumpAt + 5 + BitConverter.ToInt32(image, jumpAt + 1));
+    var cave = new byte[128];
+    handle = Native.OpenProcess(Native.PROCESS_VM_READ, false, pid);
+    read = Native.ReadProcessMemory(handle, new IntPtr(caveAddress), cave, cave.Length, out _);
+    Native.CloseHandle(handle);
+    if (!read)
+    {
+        Console.Error.WriteLine($"FAIL: could not read the new code at 0x{caveAddress:X}.");
+        return 1;
+    }
+
+    long limitAddress, exitAddress, shownAddress = start;
+    byte[] expected;
+    if (is64)
+    {
+        limitAddress = BitConverter.ToInt64(cave, 24);
+        exitAddress = BitConverter.ToInt64(cave, 46);
+        expected = NameplateDistance.Cave64(limitAddress, exitAddress);
+    }
+    else
+    {
+        var limitOperand = BitConverter.ToUInt32(cave, 32);
+        limitAddress = limitOperand;
+        shownAddress = (uint)(caveAddress + 48 + BitConverter.ToInt32(cave, 44));
+        exitAddress = (uint)(caveAddress + 53 + BitConverter.ToInt32(cave, 49));
+        expected = NameplateDistance.Cave86((uint)caveAddress, limitOperand, (uint)exitAddress, (uint)shownAddress);
+    }
+
+    bool InGame(long address) => address >= start && address < start + image.Length - 4;
+    if (!cave.AsSpan(0, expected.Length).SequenceEqual(expected)
+        || !InGame(limitAddress) || !InGame(exitAddress) || !InGame(shownAddress))
+    {
+        Console.Error.WriteLine($"FAIL: the new code at 0x{caveAddress:X} is not as built: {Convert.ToHexString(cave, 0, 64)}.");
+        return 1;
+    }
+
+    var squared = BitConverter.ToSingle(image, (int)(limitAddress - start));
+    if (squared != TestYards * TestYards)
+    {
+        Console.Error.WriteLine($"FAIL: nameplate distance squared is {squared}, not {TestYards * TestYards}.");
+        return 1;
+    }
+
+    Console.WriteLine($"PASS: range check at image offset 0x{jumpAt:X} jumps to new code at 0x{caveAddress:X}; " +
+        $"limit at image offset 0x{limitAddress - start:X} holds {squared} ({TestYards} yards squared); " +
+        $"exit 0x{exitAddress - start:X}, shown 0x{shownAddress - start:X}; code {Convert.ToHexString(cave, 0, expected.Length)}.");
     return 0;
 }
 finally

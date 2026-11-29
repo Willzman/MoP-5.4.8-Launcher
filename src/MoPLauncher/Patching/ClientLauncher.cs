@@ -19,7 +19,7 @@ namespace MoPLauncher.Patching;
 //   4. five small login-flow patches make the client use the classic
 //      realmlist login instead of the Battle.net one.
 // The rest are this launcher's own: the nameplate patch (NameplatePatch.cs),
-// the nameplate distance from Settings (NameplateDistance.cs) and, with the
+// nameplate distances for add-ons (NameplateDistance.cs) and, with the
 // setting on, the wide screen fix (WideScreenGlueFix.cs).
 //
 // The process is started normally rather than suspended: a suspended 32-bit
@@ -54,7 +54,11 @@ public static class ClientLauncher
         var startupInfo = new Native.STARTUPINFO();
         startupInfo.cb = Marshal.SizeOf<Native.STARTUPINFO>();
 
-        if (!Native.CreateProcess(exePath, $"\"{exePath}\"", IntPtr.Zero, IntPtr.Zero, false, 0,
+        // On 64-bit Windows the 32-bit client starts Wow-64.exe and exits
+        // unless told not to; that second game would run unpatched.
+        var commandLine = is64Bit ? $"\"{exePath}\"" : $"\"{exePath}\" -noautolaunch64bit";
+
+        if (!Native.CreateProcess(exePath, commandLine, IntPtr.Zero, IntPtr.Zero, false, 0,
                 IntPtr.Zero, workingDirectory, ref startupInfo, out var processInfo))
         {
             throw new Win32Exception(Marshal.GetLastWin32Error(), "Could not start the game");
@@ -151,8 +155,9 @@ public static class ClientLauncher
             {
             }
 
-            // The nameplate distance from Settings; nothing is written for
-            // the game's own 41 yards. Not needed to play.
+            // Makes the game store each nameplate's distance where add-ons
+            // can read it, and sets the nameplate range if config.json
+            // changes it. Not needed to play.
             try
             {
                 NameplateDistance.Install(hProcess, baseAddress, image, is64Bit, nameplateYards);

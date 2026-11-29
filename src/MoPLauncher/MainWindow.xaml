@@ -235,17 +235,6 @@
                     <TextBlock Style="{StaticResource Hint}" Margin="24,3,0,0"
                                Text="The login, character list and character creation screens fill the screen instead of staying 16:9 with black bars. Also turns on the launcher's character creation fixes; when off, the menus are left as the game ships them."/>
 
-                    <Grid Margin="0,14,0,0">
-                        <TextBlock Text="Nameplate distance"/>
-                        <TextBlock x:Name="NameplateText" Text="41 yards (the game's own)" HorizontalAlignment="Right"
-                                   Foreground="{StaticResource MutedBrush}"/>
-                    </Grid>
-                    <Slider x:Name="NameplateSlider" Minimum="10" Maximum="60" Value="41" SmallChange="1" LargeChange="5"
-                            TickFrequency="1" IsSnapToTickEnabled="True" IsMoveToPointEnabled="True" Margin="-3,6,-3,0"
-                            ValueChanged="NameplateSlider_ValueChanged"/>
-                    <TextBlock Style="{StaticResource Hint}" Margin="0,3,0,0"
-                               Text="How far away enemies and other units still show a nameplate. Lower it to keep the plates of far-off packs, and of mobs on other floors, off your screen. Takes effect the next time the game starts."/>
-
                     <Grid Margin="0,2,0,0">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
