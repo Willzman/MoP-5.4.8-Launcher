@@ -130,16 +130,16 @@ try
     byte[] expected;
     if (is64)
     {
-        limitAddress = BitConverter.ToInt64(cave, 24);
-        exitAddress = BitConverter.ToInt64(cave, 46);
+        limitAddress = BitConverter.ToInt64(cave, 78);
+        exitAddress = BitConverter.ToInt64(cave, 100);
         expected = NameplateDistance.Cave64(limitAddress, exitAddress);
     }
     else
     {
-        var limitOperand = BitConverter.ToUInt32(cave, 32);
+        var limitOperand = BitConverter.ToUInt32(cave, 86);
         limitAddress = limitOperand;
-        shownAddress = (uint)(caveAddress + 48 + BitConverter.ToInt32(cave, 44));
-        exitAddress = (uint)(caveAddress + 53 + BitConverter.ToInt32(cave, 49));
+        shownAddress = (uint)(caveAddress + 102 + BitConverter.ToInt32(cave, 98));
+        exitAddress = (uint)(caveAddress + 107 + BitConverter.ToInt32(cave, 103));
         expected = NameplateDistance.Cave86((uint)caveAddress, limitOperand, (uint)exitAddress, (uint)shownAddress);
     }
 
@@ -147,7 +147,7 @@ try
     if (!cave.AsSpan(0, expected.Length).SequenceEqual(expected)
         || !InGame(limitAddress) || !InGame(exitAddress) || !InGame(shownAddress))
     {
-        Console.Error.WriteLine($"FAIL: the new code at 0x{caveAddress:X} is not as built: {Convert.ToHexString(cave, 0, 64)}.");
+        Console.Error.WriteLine($"FAIL: the new code at 0x{caveAddress:X} is not as built: {Convert.ToHexString(cave, 0, 120)}.");
         return 1;
     }
 

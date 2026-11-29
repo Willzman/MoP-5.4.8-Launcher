@@ -5,7 +5,7 @@ launcher shows in its "What's new" panel.
 
 ## 1.11.0
 
-- Nameplate add-ons can now tell how far away each nameplate's mob is, so they can fade or hide the far ones. With SkyPlates 1.7 this gives **Fade beyond** and **Hide beyond** sliders in the add-on's options (`/skyplates`), which keep the plates of far-off packs, and of mobs on other floors, out of your way. Nothing changes if you don't use a nameplate add-on.
+- Nameplate add-ons can now tell how far away each nameplate's mob is, how far above or below you it is, and which mob it belongs to. With SkyPlates 1.8 this gives plates that fade out with distance, plates hidden for mobs on another floor, and your debuffs on every plate without targeting the mob first, all set from the add-on's options (`/skyplates`). Nothing changes if you don't use a nameplate add-on.
 - Choosing the 32-bit game in Settings now really starts the 32-bit game; on 64-bit Windows it used to hand over to the 64-bit one, which then ran without the launcher's patches.
 
 ## 1.10.0
