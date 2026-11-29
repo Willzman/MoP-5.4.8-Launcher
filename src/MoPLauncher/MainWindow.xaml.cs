@@ -35,10 +35,9 @@ public partial class MainWindow : Window  // the Add-ons window is in MainWindow
     private bool _busy;
 
     // True when the game folder is missing the server's add-ons and patches
-    // (or has older ones): Play becomes Install. _skipClientFiles is "Play
-    // without installing", for this run of the launcher only.
+    // (or has older ones): Play becomes Install, and the game can't be
+    // started from here until they are in.
     private bool _clientFilesNeeded;
-    private bool _skipClientFiles;
 
     // Plays the login music found in the client. _musicFor is the game folder
     // the current track came from, so a folder change looks again.
@@ -149,13 +148,12 @@ public partial class MainWindow : Window  // the Add-ons window is in MainWindow
 
         try
         {
-            _clientFilesNeeded = IsConfigured && !_skipClientFiles && ClientFiles.NeedsInstall(_config.ClientLocation);
+            _clientFilesNeeded = IsConfigured && ClientFiles.NeedsInstall(_config.ClientLocation);
         }
         catch (Exception)
         {
             _clientFilesNeeded = false;
         }
-        SkipClientFilesRow.Visibility = _update is null && _clientFilesNeeded ? Visibility.Visible : Visibility.Collapsed;
 
         if (_update is not null)
         {
@@ -434,14 +432,6 @@ public partial class MainWindow : Window  // the Add-ons window is in MainWindow
             SetBusy(false);
             Refresh();
         }
-    }
-
-    private void SkipClientFiles_Click(object sender, RoutedEventArgs e)
-    {
-        MorePopup.IsOpen = false;
-        _skipClientFiles = true;
-        Refresh();
-        SetStatus("Ready", "the add-ons and patches will be offered again next time");
     }
 
     private async Task LaunchAsync()
@@ -821,8 +811,7 @@ public partial class MainWindow : Window  // the Add-ons window is in MainWindow
 
         var answer = MessageBox.Show(this,
             "Remove the add-ons and patches the launcher installed in your game folder?\n\n" +
-            "Your own add-ons are not touched. Play then offers to install them again; " +
-            "··· → Play without installing starts the game without them.",
+            "Your own add-ons are not touched. The realm needs them: Play installs them again before the game starts.",
             "Remove server add-ons and patches", MessageBoxButton.OKCancel, MessageBoxImage.Question);
         if (answer != MessageBoxResult.OK)
             return;

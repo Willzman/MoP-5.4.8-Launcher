@@ -73,7 +73,7 @@ Realm names are cleared when the server address changes.
 The launcher checks that the server's own add-ons and patches are in the game folder and up to
 date. When one is missing or older, **Play** turns into **Install add-ons & patches** (as it turns
 into **Update** for a new launcher); one click puts them in `Interface\AddOns` and Play is back.
-**··· → Play without installing** skips it for that session. Right now the launcher ships:
+They are required: the game can't be started from the launcher without them. Right now the launcher ships:
 
 - **Solo Queue**: **Solo** and **Duo** checkboxes next to **Find Group** in the Dungeon Finder.
   Tick Solo and click Find Group to go into the dungeon you picked by yourself, at once. Tick Duo
