@@ -3,6 +3,10 @@
 Each `## version` section becomes the notes of that release, and is what the
 launcher shows in its "What's new" panel.
 
+## 1.13.1
+
+- The Bug Report add-on (the bug button by the minimap, or `/bug`) has two new categories, **SkyPlates add-on** and **SkyQuest add-on**, for problems with those add-ons. Every report now also says which of them you have on, and their versions.
+
 ## 1.13.0
 
 - New **Add-ons** window (next to Settings, and in the ··· menu): tick an add-on to install it in your game folder, untick it to remove it. It starts with SkyPlates, the realm's nameplates. When an add-on you have gets a new version the launcher tells you, and **Update** brings it in; your add-on settings are kept.
