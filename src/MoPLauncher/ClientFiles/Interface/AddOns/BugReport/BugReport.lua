@@ -18,7 +18,7 @@
 -- Installed and removed by the MoP 5.4.8 Launcher.
 
 local PREFIX = "SFBUG"
-local VERSION = "1.0.0"
+local VERSION = "1.1.0"
 
 -- Bytes of report per message: 255, less room for "R:<nonce>:<nn>:<nn>:".
 local PIECE_BYTES = 238
@@ -33,8 +33,14 @@ local CATEGORIES = {
     { key = "spell",    text = "Spell / Ability" },
     { key = "item",     text = "Item" },
     { key = "zone",     text = "Zone / Map" },
+    { key = "skyplates", text = "SkyPlates add-on" },
+    { key = "skyquest", text = "SkyQuest add-on" },
     { key = "other",    text = "Other" },
 }
+
+-- The realm's optional add-ons: each report says which of them are on, with
+-- their versions, so a report can be matched to an add-on release.
+local OUR_ADDONS = { "SkyPlates", "SkyQuest" }
 
 local serverOn = nil  -- nil until the server answers PING
 local frame, button
@@ -96,6 +102,17 @@ local function Quests()
     return table.concat(ids, ",")
 end
 
+local function OurAddons()
+    local list = {}
+    for _, name in ipairs(OUR_ADDONS) do
+        if IsAddOnLoaded(name) then
+            local version = GetAddOnMetadata(name, "Version")
+            list[#list + 1] = version and (name .. " " .. version) or name
+        end
+    end
+    return table.concat(list, ", ")
+end
+
 local function Context()
     local c = {}
     c[#c + 1] = { "zone", GetRealZoneText() }
@@ -119,6 +136,10 @@ local function Context()
     local version, build = GetBuildInfo()
     c[#c + 1] = { "build", version .. " " .. build }
     c[#c + 1] = { "addon", VERSION }
+    local ours = OurAddons()
+    if ours ~= "" then
+        c[#c + 1] = { "addons", ours }
+    end
     return c
 end
 
